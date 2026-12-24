@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="NEON LEDGER 霓虹记账终端 · 赛博朋克风格个人记账 PWA,离线可用,数据仅存本机。">
+<title>NEON LEDGER · 霓虹记账终端</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="霓虹记账">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="side">
+  <div class="kicker">PWA // Neon Ledger</div>
+  <h1 class="glitch" data-text="NEON LEDGER">NEON LEDGER</h1>
+  <div>霓虹记账终端 · 完整预览版(PWA)。荧光黄 / 青 / 警示红,切角面板 + CRT 扫描线,数据保存在本机浏览器,离线可用。</div>
+  <div class="tips">
+    <b>手机使用:</b><br>
+    · 用浏览器打开本页,选「安装应用」或「添加到主屏幕」<br>
+    · 安装后全屏运行、离线可用,像原生应用<br>
+    · 记账数据仅存本机,换机前请在「我的」页<b>备份数据</b><br>
+    <b>可验证的交互:</b><br>
+    · 底部 <b>＋</b> 记一笔,支持 <b>12+8-3</b> 连续加减<br>
+    · 首页搜索 / 分类筛选,点月份快跳<br>
+    · 点流水可编辑 / 删除,回收站可恢复<br>
+    · 统计页点柱切月,预算超支红色警报
+  </div>
+  <button id="installSide" class="primary">安装应用</button>
+  <button id="resetSide">重置演示数据</button>
+</div>
+
+<div class="frame">
+ <div class="viewport" id="vp">
+  <div class="statusbar">
+    <span><span class="rec">●</span><span id="clock">9:41</span> NST</span>
+    <span class="icons">
+      NEON-NET
+      <svg width="16" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4"/><rect x="4.5" y="5" width="3" height="6"/><rect x="9" y="2.5" width="3" height="8.5"/><rect x="13.5" y="0" width="3" height="11"/></svg>
+      <svg width="23" height="11" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" fill="currentColor"/><path d="M23 4.5v3a1.8 1.8 0 0 0 0-3Z" fill="currentColor" opacity=".5"/></svg>
+    </span>
+  </div>
+
+  <div class="pages" id="pages">
+    <section class="page" data-page="home"></section>
+    <section class="page" data-page="stats"></section>
+    <section class="page" data-page="budget"></section>
+    <section class="page" data-page="me"></section>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab on" data-go="home"></div>
+    <div class="tab" data-go="stats"></div>
+    <div class="fab" id="fab"></div>
+    <div class="tab" data-go="budget"></div>
+    <div class="tab" data-go="me"></div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- 记一笔 -->
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sh"><span class="t" id="sheetTitle">记一笔 // ENTRY</span><span class="x" id="sheetClose">[ 关闭 ]</span></div>
+    <div class="type-seg">
+      <div class="e on" data-type="expense">支出 EXP</div>
+      <div class="i" data-type="income">收入 INC</div>
+    </div>
+    <div class="body">
+      <div class="amount-box">
+        <span class="cur">¥</span>
+        <span class="val" id="amtVal">0.00</span>
+        <span class="exp" id="amtExp"></span>
+      </div>
+      <div class="grid-cats" id="catGrid"></div>
+      <div class="frow" style="border-top:none">
+        <label>日期</label>
+        <span class="date" id="dateChip">今天</span>
+        <input type="date" id="dateInput" style="opacity:0;position:absolute;right:0;width:1px;height:1px">
+      </div>
+      <div class="frow">
+        <label>摘要</label>
+        <input id="noteInput" placeholder="选填,例如:工作午餐" maxlength="24">
+      </div>
+    </div>
+    <div class="keypad" id="keypad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button class="fn del" data-k="del"></button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button class="fn" data-k="+">+</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button class="fn" data-k="-">−</button>
+      <button data-k="0">0</button><button data-k="00">00</button><button data-k=".">.</button>
+      <button class="save" data-k="save">保存</button>
+    </div>
+  </div>
+
+  <!-- 预算编辑 -->
+  <div class="sheet mini" id="bsheet">
+    <div class="grab"></div>
+    <div class="sh"><span class="t" id="bTitle">设置预算</span><span class="x" id="bClose">[ 关闭 ]</span></div>
+    <div class="body" style="padding-bottom:14px">
+      <div class="amount-box" style="border-bottom:none">
+        <span class="cur">¥</span><span class="val" id="bVal">0</span><span class="exp">/ 月</span>
+      </div>
+    </div>
+    <div class="keypad" id="bKeypad">
+      <button data-b="1">1</button><button data-b="2">2</button><button data-b="3">3</button>
+      <button class="fn del" data-b="del"></button>
+      <button data-b="4">4</button><button data-b="5">5</button><button data-b="6">6</button>
+      <button class="save" data-b="ok" style="grid-row:span 3">保存</button>
+      <button data-b="7">7</button><button data-b="8">8</button><button data-b="9">9</button>
+      <button data-b="0">0</button><button data-b="0">00</button><button class="fn" data-b="max">+1k</button>
+    </div>
+  </div>
+
+  <!-- 自定义日期 -->
+  <div class="sheet mini" id="dsheet">
+    <div class="grab"></div>
+    <div class="sh"><span class="t">选择日期 // DATE</span><span class="x" id="dClose">[ 关闭 ]</span></div>
+    <div class="calnav"><span id="dPrev">‹</span><b id="dMonth"></b><span id="dNext">›</span></div>
+    <div class="cal" id="calGrid"></div>
+  </div>
+
+  <div class="as" id="actions"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="boot" id="boot">
+    <div class="blogo glitch" data-text="NEON LEDGER">NEON LEDGER</div>
+    <div class="blines" id="bootLines"></div>
+    <div class="bbar"><i id="bootBar"></i></div>
+    <button class="benter" id="bootEnter" type="button">进入终端</button>
+  </div>
+
+  <div class="fx-grid"></div>
+  <div class="fx-sweep"></div>
+  <div class="fx-scan"></div>
+  <div class="fx-vig"></div>
+ </div>
+</div>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
