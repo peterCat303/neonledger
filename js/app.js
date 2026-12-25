@@ -35,6 +35,7 @@ function applyFx(){
   $('#vp').classList.toggle('no-scan',!S.set.scan);
   $('#vp').classList.toggle('no-glitch',!S.set.glitch);
 }
+function applyFont(){document.documentElement.style.setProperty('--fs',S.set.fontScale)}
 function buzz(ms){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(ms)}catch(e){}}
 function downloadBlob(content,name,type){
   const blob=new Blob([content],{type});
@@ -228,7 +229,7 @@ function renderBudget(){
     <div>执行率<b>${bt?Math.round(exp/bt*100):0}%</b></div></div>
     <div style="margin-top:14px;height:6px;background:#1a1a26;position:relative;z-index:1">
       <i style="display:block;height:100%;${segBar(pct>=100?'var(--red)':'var(--yellow)',pct)};transition:width .5s"></i></div>
-    <div style="margin-top:12px;font-family:var(--mono);font-size:10.5px;color:var(--cyan);position:relative;z-index:1;cursor:pointer;letter-spacing:1px" data-bedit="total">修改总预算 ›</div>
+    <div style="margin-top:12px;font-family:var(--mono);font-size:calc(10.5px*var(--fs));color:var(--cyan);position:relative;z-index:1;cursor:pointer;letter-spacing:1px" data-bedit="total">修改总预算 ›</div>
     ${bt&&catSum>bt?`<div class="hero-foot" style="color:var(--warn);position:relative;z-index:1">警告:分类预算合计 ${money(catSum)} ,超出总预算 ${money(catSum-bt)}</div>`:''}
   </div>
   <div class="card">
@@ -272,6 +273,7 @@ function renderMe(){
     <div class="row" data-act="glitch"><span class="g">${ic('zap',19)}</span>故障特效<div class="r"><div class="sw ${S.set.glitch?'on':''}"></div></div></div>
     <div class="row" data-act="remind"><span class="g">${ic('remind',19)}</span>每日 21:00 提醒 · 应用内<div class="r"><div class="sw ${S.set.remind?'on':''}"></div></div></div>
     <div class="row" data-act="round"><span class="g">${ic('round',19)}</span>金额取整显示<div class="r"><div class="sw ${S.set.round?'on':''}"></div></div></div>
+    <div class="row" data-act="font"><span class="g">${ic('font',19)}</span>字体大小<div class="r">${FONTS.find(f=>f.v===S.set.fontScale).n} ›</div></div>
   </div>
   <div class="sec-label">数据管理 // Data</div>
   <div class="card" style="padding:2px 12px">
@@ -287,7 +289,7 @@ function renderMe(){
   <div class="card" style="padding:2px 12px">
     <div class="row" data-act="about"><span class="g">${ic('info',19)}</span>关于本应用<div class="r">›</div></div>
   </div>
-  <div class="empty" style="font-size:10px;padding:18px;letter-spacing:1px">PWA 完整预览版 · 数据仅存于本机浏览器 · 离线可用<br>不含服务端、账号与云同步;换机前请先备份</div>`;
+  <div class="empty" style="font-size:calc(10px*var(--fs));padding:18px;letter-spacing:1px">PWA 完整预览版 · 数据仅存于本机浏览器 · 离线可用<br>不含服务端、账号与云同步;换机前请先备份</div>`;
   bindCommon();
 }
 
@@ -415,6 +417,10 @@ function doAct(a,el){
   else if(a==='glitch'){S.set.glitch=!S.set.glitch;applyFx();toast(S.set.glitch?'故障特效已开启':'故障特效已关闭','info')}
   else if(a==='remind'){S.set.remind=!S.set.remind;toast(S.set.remind?'提醒已开启 // 21:00 后打开应用且未记账时提示':'提醒已关闭','info')}
   else if(a==='round'){S.set.round=!S.set.round;save();renderAll();toast(S.set.round?'列表金额已取整显示':'已恢复精确显示','ok')}
+  else if(a==='font'){actions('字体大小 // FONT SIZE',[
+    ...FONTS.map(f=>({label:`<span style="font-size:${(12.5*f.v).toFixed(2)}px">${f.n} · ${Math.round(f.v*100)}%${S.set.fontScale===f.v?' ✓':''}</span>`,
+      act:()=>{S.set.fontScale=f.v;save();applyFont();closeAll();renderMe();toast('字体已调整为「'+f.n+'」','ok')}})),
+    {label:'取消',c:1,act:closeAll}]);return}
   else if(a==='export'){save();const cq=f=>/[",\n]/.test(f)?'"'+f.replace(/"/g,'""')+'"':f;
     const csv='\ufeff日期,类型,分类,金额,摘要\n'+S.txns.map(t=>[t.date,t.type==='expense'?'支出':'收入',(catMap[t.cat]||{}).n||t.cat,t.amount,cq(t.note||'')].join(',')).join('\n');
     downloadBlob(csv,'霓虹记账账单.csv','text/csv;charset=utf-8');toast('已导出 CSV 文件','ok');return}
@@ -425,7 +431,7 @@ function doAct(a,el){
   else if(a==='wipe'){actions('清空所有数据',[
     {label:'将删除全部流水、预算与回收站,无法撤销',c:1},
     {label:'建议先导出备份',act:()=>{closeAll();doAct('backup')}},
-    {label:'确认清空',d:1,act:()=>{S=emptyState();save();applyFx();closeAll();renderAll();go('home');toast('数据已清空 // 从第一笔开始','ok')}},
+    {label:'确认清空',d:1,act:()=>{S=emptyState();save();applyFx();applyFont();closeAll();renderAll();go('home');toast('数据已清空 // 从第一笔开始','ok')}},
     {label:'取消',c:1,act:closeAll}]);return}
   else if(a==='install'){installApp();return}
   else if(a==='cats'){actions('分类管理',[{label:`支出 ${CATS.expense.length} 类 · 收入 ${CATS.income.length} 类`,c:1},{label:'＋ 新增分类',act:()=>{closeAll();toast('自定义分类将在后续版本提供','info')}},{label:'完成',c:1,act:closeAll}]);return}
@@ -433,7 +439,7 @@ function doAct(a,el){
     actions('最近删除 // 点击恢复',[...tr.slice(0,8).map(t=>({label:`${t.date.slice(5).replace('-','/')} ${(catMap[t.cat]||{n:'其他'}).n} ${money(t.amount)} · 恢复`,act:()=>{S.txns.push(t);S.trash=S.trash.filter(x=>x.id!==t.id);save();closeAll();renderAll();toast('记录已恢复 // RESTORED','ok')}})),
       ...(tr.length?[{label:'清空回收站',d:1,act:()=>{S.trash=[];save();closeAll();renderAll();toast('回收站已清空 // PURGED','del')}}]:[{label:'回收站为空',c:1}]),
       {label:'返回',c:1,act:closeAll}]);return}
-  else if(a==='reset'){actions('重置演示数据',[{label:'将恢复随机生成的示例账单',c:1},{label:'确认重置',d:1,act:()=>{S=fresh();save();applyFx();closeAll();renderAll();go('home');toast('演示数据已重置','ok')}},{label:'取消',c:1,act:closeAll}]);return}
+  else if(a==='reset'){actions('重置演示数据',[{label:'将恢复随机生成的示例账单',c:1},{label:'确认重置',d:1,act:()=>{S=fresh();save();applyFx();applyFont();closeAll();renderAll();go('home');toast('演示数据已重置','ok')}},{label:'取消',c:1,act:closeAll}]);return}
   else if(a==='about'){actions('关于本应用',[{label:'NEON LEDGER 霓虹记账终端 · PWA 完整预览版 v1.0',c:1},{label:'基于原型 v1.2;无后端、无账号;数据存本机浏览器,离线可用。',c:1},{label:'后续路线:原生 Kotlin 版、自定义分类、系统级提醒。',c:1},{label:'知道了',c:1,act:closeAll}]);return}
   save();renderMe();
 }
@@ -493,7 +499,7 @@ $('#dPrev').onclick=()=>{dCalM=shift(dCalM,-1);drawCal()};
 $('#dNext').onclick=()=>{if(dCalM<dkey(today).slice(0,7)){dCalM=shift(dCalM,1);drawCal()}};
 $('#dClose').onclick=closeCal;
 $('#dateInput').addEventListener('change',e=>{if(e.target.value){draft.date=e.target.value;syncSheet()}});
-$('#resetSide').onclick=()=>{S=fresh();save();applyFx();renderAll();go('home');toast('演示数据已重置','ok')};
+$('#resetSide').onclick=()=>{S=fresh();save();applyFx();applyFont();renderAll();go('home');toast('演示数据已重置','ok')};
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeAll();return}
@@ -518,7 +524,7 @@ $('#importFile').addEventListener('change',async e=>{
   actions('恢复备份',[
     {label:`备份包含 ${r.count} 笔记录`,c:1},
     {label:'恢复将覆盖当前全部数据',c:1},
-    {label:'确认恢复',d:1,act:()=>{S=r.data;save();applyFx();closeAll();renderAll();go('home');toast('备份已恢复 // '+r.count+' 笔','ok')}},
+    {label:'确认恢复',d:1,act:()=>{S=r.data;save();applyFx();applyFont();closeAll();renderAll();go('home');toast('备份已恢复 // '+r.count+' 笔','ok')}},
     {label:'取消',c:1,act:closeAll}]);
 });
 
@@ -578,7 +584,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 /* ================= 启动 ================= */
-applyFx();
+applyFx();applyFont();
 renderAll();go('home');
 (function boot(){
   const b=$('#boot'),out=$('#bootLines'),bar=$('#bootBar');

@@ -57,7 +57,8 @@ function seed(){
   return tx;
 }
 
-function defaultSet(){return {scan:true,glitch:true,remind:true,round:false}}
+const FONTS=[{v:.9,n:'小'},{v:1,n:'标准'},{v:1.15,n:'大'},{v:1.3,n:'特大'}];
+function defaultSet(){return {scan:true,glitch:true,remind:true,round:false,fontScale:1}}
 function fresh(){
   const m=`${today.getFullYear()}-${pad(today.getMonth()+1)}`;
   return {txns:seed(),trash:[],budget:{total:5000,food:1200,trans:400,shop:900,fun:300},
@@ -76,6 +77,7 @@ function load(){
       r.trash=Array.isArray(r.trash)?r.trash:[];
       r.budget=r.budget&&typeof r.budget==='object'?r.budget:{total:0};
       r.set=Object.assign(defaultSet(),r.set||{});
+      if(!FONTS.some(f=>f.v===r.set.fontScale))r.set.fontScale=1;
       r.view=/^\d{4}-\d{2}$/.test(r.view||'')?r.view:dkey(today).slice(0,7);
       return r;
     }
@@ -111,7 +113,8 @@ function parseBackup(text){
     }
   }
   const set=Object.assign(defaultSet(),d.set||{});
-  for(const k of Object.keys(set))set[k]=!!set[k];
+  for(const k of Object.keys(set))if(k!=='fontScale')set[k]=!!set[k];
+  set.fontScale=FONTS.some(f=>f.v===set.fontScale)?set.fontScale:1;
   let view=/^\d{4}-\d{2}$/.test(d.view||'')?d.view:dkey(today).slice(0,7);
   if(view>dkey(today).slice(0,7))view=dkey(today).slice(0,7);
   return {ok:true,count:txns.length,data:{txns,trash:trash.slice(0,30),budget,set,view}};

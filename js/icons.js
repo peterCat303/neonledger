@@ -26,6 +26,7 @@ const ICO={
   zap:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
   remind:'<path d="M18 16.5v-5a6 6 0 1 0-12 0v5l-2 2.5h16z"/><path d="M10 21.5a2.2 2.2 0 0 0 4 0"/>',
   round:'<path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M3.5 9h17M3 15h17"/>',
+  font:'<path d="M3.5 17 7 7.5l3.5 9.5"/><path d="M4.8 13.8h4.4"/><path d="M12.5 19 17 5.5 21.5 19"/><path d="M14.2 14.5h5.6"/>',
   export:'<path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 14v6h16v-6"/>',
   import:'<path d="M12 4v12"/><path d="M8 12l4 4 4-4"/><path d="M4 14v6h16v-6"/>',
   install:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5"/><path d="M9 18.5h6"/>',
