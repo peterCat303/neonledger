@@ -1,5 +1,5 @@
 /* NEON LEDGER PWA · Service Worker:预缓存全部静态资源,离线可用 */
-const VERSION='neon-ledger-pwa-v1.1.0';
+const VERSION='neon-ledger-pwa-v1.1.1';
 const CORE=[
   './',
   './index.html',

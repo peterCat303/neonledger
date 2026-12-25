@@ -351,9 +351,8 @@ function commit(){
     toast(over?'警告:本月预算已超支':'写入成功 // '+money(v),over?'warn':'ok');
   }
   buzz(25);
-  save();closeSheet();renderAll();jolt();
+  save();closeSheet();renderAll();
 }
-function jolt(){const vp=$('#vp');vp.classList.remove('jolt');void vp.offsetWidth;vp.classList.add('jolt');setTimeout(()=>vp.classList.remove('jolt'),300)}
 
 /* ================= 预算编辑 ================= */
 let bEdit=null,bVal='';

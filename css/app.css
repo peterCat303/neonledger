@@ -303,9 +303,6 @@ svg{display:block}
   filter:drop-shadow(0 0 10px rgba(252,238,10,.35));opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .3s,transform .3s,visibility .3s}
 .boot.ready .benter{opacity:1;visibility:visible;transform:none}
 .boot .benter:hover{background:#fff}
-/* ---------- 保存冲击反馈 ---------- */
-.viewport.jolt{animation:jolt .26s steps(2)}
-@keyframes jolt{0%{transform:none}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,0)}100%{transform:none}}
 /* ---------- 自定义日历 ---------- */
 .calnav{display:flex;align-items:center;justify-content:center;gap:16px;font-family:var(--mono);color:var(--cyan);padding:0 16px 10px}
 .calnav span{width:28px;height:28px;display:grid;place-items:center;cursor:pointer;font-size:calc(14px*var(--fs));border:1px solid var(--line)}
